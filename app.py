@@ -155,7 +155,7 @@ import streamlit as st
 
 @st.cache_data
 def load_vessel_data():
-    return pd.read_csv("maritime_vessel_anomaly_synthetic_9mkxtr.csv")
+    return pd.read_csv("maritime_vessel_anomaly_synthetic.csv")
 
 df_vessels = load_vessel_data()
 
