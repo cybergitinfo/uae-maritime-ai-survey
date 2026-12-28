@@ -184,27 +184,3 @@ selected_vid = st.selectbox(
     "Select a Vessel ID from the dataset to auto-fill test inputs:",
     options=["Custom Input..."] + filtered_df["vessel_id"].head(50).tolist()
 )
-
-default_claim = ""
-default_notes = ""
-
-if selected_vid != "Custom Input...":
-    v = df_vessels[df_vessels["vessel_id"] == selected_vid].iloc[0]
-    
-    # Dynamically build realistic inputs using the vessel's exact CSV values
-    default_claim = (
-        f"Claim Notification: {v['vessel_type'].capitalize()} vessel {v['vessel_id']} "
-        f"deviated {v['distance_to_route_nm']} NM off route (speed {v['speed_knots']} knots, "
-        f"draught {v['draught_m']}m) with an AIS signal gap of {v['signal_gap_minutes']} mins. "
-        f"Arriving Jebel Ali for cargo inspection. Principal: Tokio Marine."
-    )
-    default_notes = (
-        f"Port surveyor field notes for {v['vessel_id']} ({v['vessel_type']}). "
-        f"Observed course change of {v['course_change_deg']} deg in {v['wind_speed_knots']} kt winds "
-        f"and {v['visibility_nm']} NM visibility. Anomaly flag: {v['anomaly']}. "
-        f"Cargo holds and seals inspected, samples drawn."
-    )
-
-# Connect these variables to your existing text areas
-claim_input = st.text_area("Incoming Email / WhatsApp / Telex Claim Notification", value=default_claim, height=110)
-field_input = st.text_area("Port Surveyor Voice-to-Text / Field Notes", value=default_notes, height=110)
