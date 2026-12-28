@@ -184,3 +184,63 @@ selected_vid = st.selectbox(
     "Select a Vessel ID from the dataset to auto-fill test inputs:",
     options=["Custom Input..."] + filtered_df["vessel_id"].head(50).tolist()
 )
+
+
+import pandas as pd
+import streamlit as st
+
+@st.cache_data
+def load_vessel_data():
+    return pd.read_csv("maritime_vessel_anomaly_synthetic.csv")
+
+df_vessels = load_vessel_data()
+
+# --- 1. Reference Dataset Explorer (For Demo Users) ---
+with st.expander("📊 Reference Vessel Dataset (Available Vessels & AIS Telemetry)", expanded=True):
+    col1, col2 = st.columns(2)
+    with col1:
+        v_type = st.multiselect(
+            "Filter by Vessel Type",
+            options=df_vessels["vessel_type"].unique(),
+            default=df_vessels["vessel_type"].unique()
+        )
+    with col2:
+        only_anomalies = st.checkbox("Show Only Anomaly Vessels (anomaly = 1)", value=True)
+
+    filtered_df = df_vessels[df_vessels["vessel_type"].isin(v_type)]
+    if only_anomalies:
+        filtered_df = filtered_df[filtered_df["anomaly"] == 1]
+
+    st.caption(f"Showing {len(filtered_df)} matching vessels (out of {len(df_vessels)} total records):")
+    st.dataframe(filtered_df.head(50), use_container_width=True, hide_index=True)
+
+# --- 2. One-Click Demo Input Generator from Selected Vessel ---
+st.subheader("🧪 Test Input Generator")
+selected_vid = st.selectbox(
+    "Select a Vessel ID from the dataset to auto-fill test inputs:",
+    options=["Custom Input..."] + filtered_df["vessel_id"].head(50).tolist()
+)
+
+default_claim = ""
+default_notes = ""
+
+if selected_vid != "Custom Input...":
+    v = df_vessels[df_vessels["vessel_id"] == selected_vid].iloc[0]
+    
+    # Dynamically build realistic inputs using the vessel's exact CSV values
+    default_claim = (
+        f"Claim Notification: {v['vessel_type'].capitalize()} vessel {v['vessel_id']} "
+        f"deviated {v['distance_to_route_nm']} NM off route (speed {v['speed_knots']} knots, "
+        f"draught {v['draught_m']}m) with an AIS signal gap of {v['signal_gap_minutes']} mins. "
+        f"Arriving Jebel Ali for cargo inspection. Principal: Tokio Marine."
+    )
+    default_notes = (
+        f"Port surveyor field notes for {v['vessel_id']} ({v['vessel_type']}). "
+        f"Observed course change of {v['course_change_deg']} deg in {v['wind_speed_knots']} kt winds "
+        f"and {v['visibility_nm']} NM visibility. Anomaly flag: {v['anomaly']}. "
+        f"Cargo holds and seals inspected, samples drawn."
+    )
+
+# Connect these variables to your existing text areas
+claim_input = st.text_area("Incoming Email / WhatsApp / Telex Claim Notification", value=default_claim, height=110)
+field_input = st.text_area("Port Surveyor Voice-to-Text / Field Notes", value=default_notes, height=110)
